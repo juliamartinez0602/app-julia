@@ -57,7 +57,7 @@ try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE_KEY) || '
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('No se ha podido guardar: memoria llena'); } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-const UI = { tab: 'hoy', view: 'hoy', wid: null, open: null, howto: {}, coreOpen: false, mealId: null, mealDate: today(), progMode: 'semana', weekOff: 0, monthOff: 0, mealDraft: null };
+const UI = { tab: 'hoy', view: 'hoy', wid: null, wdate: null, open: null, howto: {}, coreOpen: false, mealId: null, mealDate: today(), progMode: 'semana', weekOff: 0, monthOff: 0, mealDraft: null };
 
 function exState(id) {
   const e = EXERCISES[id];
@@ -212,8 +212,8 @@ function vEntreno() {
 }
 
 // --- Entreno abierto ---
-function ensureDraft(wid) {
-  const t = today();
+function ensureDraft(wid, date) {
+  const t = date || today();
   if (S.draft && S.draft.workoutId === wid && S.draft.date === t) return S.draft;
   const existing = S.sessions.find(s => s.workoutId === wid && s.date === t);
   if (existing) { S.draft = JSON.parse(JSON.stringify(existing)); S.draft.editing = existing.id; }
@@ -255,7 +255,10 @@ function exCard(w, id, d, num) {
   return `<div class="ex ${open ? 'open' : ''}"><button class="ex-head" data-act="toggleex" data-ex="${id}"><span class="ex-thumb">${figSVG(e.fig)}</span><span class="grow col" style="gap:1px"><span class="ex-name">${num ? num + ' · ' : ''}${esc(e.name)}</span><span class="ex-sub">${sub}</span></span>${badge}</button>${body}</div>`;
 }
 function vWorkout() {
-  const w = workout(UI.wid); const d = ensureDraft(w.id);
+  const w = workout(UI.wid); const d = ensureDraft(w.id, UI.wdate);
+  const t = today();
+  const dayLabel = x => x === t ? 'Hoy' : x === addDays(t, -1) ? 'Ayer' : `${DAYS_MED[(parse(x).getDay() + 6) % 7]} ${parse(x).getDate()}`;
+  const datePills = [0, -1, -2, -3, -4, -5, -6].map(n => addDays(t, n)).map(x => `<button class="pill ${d.date === x ? 'on' : ''}" data-act="wdate" data-v="${x}">${dayLabel(x)}${S.sessions.some(s => s.workoutId === w.id && s.date === x) ? ' ✓' : ''}</button>`).join('');
   const isCore = w.id === 'core';
   const list = isCore ? w.items : (d.short ? w.short : w.items);
   const exs = list.map((id, i) => exCard(w, id, d, i + 1)).join('');
@@ -266,9 +269,10 @@ function vWorkout() {
   const doneCount = list.filter(id => d.logs[id] && d.logs[id].done).length;
   return `<div class="screen" style="padding-bottom:calc(110px + var(--safe-b))">
     <div class="cover hero" style="background-image:url('${w.cover}')">
-      <div class="between"><button class="iconbtn" data-act="back" aria-label="Volver">${ic('back', '#161616', 18)}</button>${d.editing ? '<span class="tag">HECHO HOY</span>' : ''}</div>
+      <div class="between"><button class="iconbtn" data-act="back" aria-label="Volver">${ic('back', '#161616', 18)}</button>${d.editing ? `<span class="tag">${d.date === t ? 'HECHO HOY' : 'YA APUNTADO'}</span>` : ''}</div>
       <div class="col" style="gap:8px"><h1>${w.name}</h1><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip-dark">${ic('clock', '#fff', 12)}${d.short ? Math.round(w.min * 0.65) : w.min} min</span><span class="chip-dark">${ic('dumb', '#fff', 12)}${list.length} ejercicios</span><span class="chip-dark">Descanso 2–2:30 min</span></div></div>
     </div>
+    <div class="col" style="gap:6px"><span class="label" style="margin:0">¿Qué día lo hiciste?</span><div class="pills scroll">${datePills}</div>${d.date !== t ? `<span class="small">Estás apuntando el entreno del ${longDate(d.date).toLowerCase()}.</span>` : ''}</div>
     ${isCore || w.short.length === w.items.length ? '' : `<div class="seg"><button data-act="short" data-v="0" class="${d.short ? '' : 'on'}">Completo</button><button data-act="short" data-v="1" class="${d.short ? 'on' : ''}">Versión corta</button></div>`}
     <div class="between"><span class="small">Toca un ejercicio para ver detalles y apuntar tu peso.</span><span class="small">${doneCount}/${list.length}</span></div>
     <div class="col" style="gap:8px">${exs}</div>
@@ -292,6 +296,7 @@ function finishWorkout() {
     const st = exState(id);
     const kg = Number(l.kg) || 0;
     l.record = st.record == null ? false : kg > st.record;
+    if (st.lastDate && d.date < st.lastDate) { if (kg > (st.record || 0)) S.ex[id] = Object.assign(st, { record: kg }); return; }
     if (!prev) {
       let streak;
       if (st.kg != null && kg > st.kg) streak = 0;
@@ -304,7 +309,7 @@ function finishWorkout() {
   const sess = { id: prev ? prev.id : uid(), date: d.date, workoutId: d.workoutId, short: d.short, logs, core: d.core || d.workoutId === 'core', note: d.note };
   if (prev) S.sessions[S.sessions.indexOf(prev)] = sess; else S.sessions.push(sess);
   S.draft = null; save();
-  toast(prev ? 'Cambios guardados' : '¡Entreno guardado! Buen trabajo');
+  toast(prev ? 'Cambios guardados' : d.date === today() ? '¡Entreno guardado! Buen trabajo' : `Guardado en el ${longDate(d.date).split(',')[0].toLowerCase()} ${parse(d.date).getDate()}`);
   UI.open = null; UI.view = UI.tab; render();
 }
 
@@ -334,6 +339,7 @@ function vMeal() {
     <div class="pills scroll">${MEAL_TYPES.map(t => `<button class="pill ${m.type === t ? 'on' : ''}" data-act="mtype" data-v="${t}">${t}</button>`).join('')}</div>
     <div class="photo-box">${m.photoId ? `<img data-photo="${m.photoId}" alt="Foto del plato">` : `<span class="col" style="align-items:center;color:#8A8A84">${ic('img', '#8A8A84', 28)}<span class="small">Sin foto (es opcional)</span></span>`}</div>
     <div class="photo-actions"><label>${ic('cam', '#161616', 16)}Hacer foto<input type="file" accept="image/*" capture="environment" data-act="photo"></label><label>${ic('img', '#161616', 16)}De la galería<input type="file" accept="image/*" data-act="photo"></label>${m.photoId ? `<button class="pill" data-act="rmphoto" aria-label="Quitar foto">${ic('trash', '#161616', 15)}</button>` : ''}</div>
+    ${m.photoId ? `<button class="btn small ghost" data-act="savephoto">${ic('down', '#161616', 16)} Guardar en mis fotos</button>` : ''}
     <label><span class="label" style="font-size:14px;font-weight:600;color:#161616">¿Qué has comido?</span><input class="field" data-act="mdesc" value="${esc(m.desc)}" placeholder="Ej.: pasta con pollo y calabacín"></label>
     <div class="col" style="gap:8px"><h2>¿Qué lleva?</h2><div class="pills">${COMPS.map(c => `<button class="pill ${m.comps[c.id] != null ? 'on' : ''}" data-act="comp" data-v="${c.id}">${c.name}</button>`).join('')}</div></div>
     ${sel.length ? `<div class="col" style="gap:8px"><div class="between"><h2>¿Cuánto ocupa en el plato?</h2>${donut(m.comps, 38, '#fff')}</div>
@@ -383,7 +389,7 @@ function vSemana() {
     const s = sessionsOn(d); const w = S.walks[d]; const ms = mealsOn(d);
     const effs = s.flatMap(x => Object.values(x.logs || {}).map(l => l.effort)).filter(Boolean);
     const eff = effs.length ? ['mas', 'igual', 'menos'].sort((a, b) => effs.filter(x => x === b).length - effs.filter(x => x === a).length)[0] : null;
-    const tr = s.length ? `<span class="row" style="gap:4px;font-size:12.5px;font-weight:600;color:${A}">${ic('dumb', A, 13)}${s.map(x => workout(x.workoutId).name).join(' + ')}</span>${eff ? `<span class="small">· ${effTxt[eff]}</span>` : ''}` : `<span class="small">${d > t ? '—' : 'Descanso'}</span>`;
+    const tr = s.length ? `<span class="row" style="gap:4px;font-size:12.5px;font-weight:600;color:${A}">${ic('dumb', A, 13)}${s.map(x => `<a href="#" data-act="openw" data-v="${x.workoutId}" data-d="${d}" style="color:${A};text-decoration:underline;text-underline-offset:2px">${workout(x.workoutId).name}</a>`).join(' + ')}</span>${eff ? `<span class="small">· ${effTxt[eff]}</span>` : ''}` : `<span class="small">${d > t ? '—' : 'Descanso'}</span>`;
     const wk = w && w.level && w.level !== 'no' ? (w.min ? `${w.min} min` : (w.level === 'poco' ? 'un poco' : 'bastante')) : '—';
     const th = ms.slice(0, 4).map(m => m.photoId ? `<img data-photo="${m.photoId}" alt="">` : `<span style="background:${COMPS.find(c => m.comps && m.comps[c.id])?.color || '#DADAD4'}"></span>`).join('');
     return `<div class="dayrow"><div class="daypill ${d === t ? 'today' : ''}"><span style="font-size:10px;opacity:.75">${DAYS_MED[i]}</span><span style="font-size:15px;font-weight:600">${parse(d).getDate()}</span></div>
@@ -410,6 +416,7 @@ function vSemana() {
     <div class="stats"><div class="stat dark"><span class="k">Entrenos</span><span class="v">${mainOnly(ss).length} de ${WEEK_GOAL}</span></div><div class="stat"><span class="k">Caminado</span><span class="v">${walked} día${walked === 1 ? '' : 's'}</span></div><div class="stat"><span class="k">Récords</span><span class="v">${recs}</span></div></div>
     <div class="between"><h2>Día a día</h2><span class="row" style="gap:10px"><span class="legend"><span class="dotc" style="background:${A}"></span>Entreno</span><span class="legend">${ic('walk', '#66665F', 12)}Caminar</span></span></div>
     <div class="col" style="gap:6px">${rows}</div>
+    <span class="small">Toca un entreno para verlo o editarlo. ¿Se te olvidó apuntar uno? Ábrelo desde Entreno y elige el día.</span>
     <div class="card"><h2>Tu plato medio</h2>${n ? `<div class="row" style="gap:16px;margin-top:12px">${donut(avg, 76)}<div class="col" style="gap:5px">${COMPS.filter(c => avg[c.id] >= 1).map(c => `<span class="legend"><span class="dotc" style="background:${c.color}"></span>${c.name} · ${Math.round(avg[c.id])}%</span>`).join('')}</div></div><span class="small" style="display:block;margin-top:10px">Referencia de plato equilibrado: más o menos la mitad verdura, un cuarto proteína y un cuarto hidratos.</span>` : '<div class="empty">Aún no hay comidas con etiquetas esta semana.</div>'}</div>
     <div class="card soft"><div class="row" style="align-items:flex-start">${ic('spark', A, 18)}<div class="col" style="gap:6px"><span style="font-weight:600;color:${A}">Para la semana que viene</span>${adv.tips.map(x => `<span style="font-size:12.5px;line-height:1.45">${x}</span>`).join('')}${adv.good.length ? `<span style="font-size:12.5px;font-weight:600">${adv.good.join(' ')}</span>` : ''}${mainOnly(ss).length >= WEEK_GOAL ? `<span style="font-size:12.5px">Has cumplido tus ${WEEK_GOAL} entrenos. ¡Enhorabuena!</span>` : ''}</div></div></div>
     <div class="card"><h2>Pesos que han subido</h2>${ups.length ? `<div style="margin-top:6px">${ups.map(([nm, v]) => `<div class="between" style="height:32px"><span style="font-size:13px">${nm}</span><span class="row" style="gap:3px;font-size:12px;color:${A}">${ic('up', A, 13, 2.5)}${v}</span></div>`).join('')}</div>` : '<div class="small" style="margin-top:6px">Esta semana aún no has subido peso. ¡Ya llegará!</div>'}</div>
@@ -496,7 +503,13 @@ app.addEventListener('click', async ev => {
     case 'tab': UI.tab = v; UI.open = null; go(v, false); break;
     case 'go': go(v); break;
     case 'back': UI.open = null; if (UI.view === 'meal') UI.mealDraft = null; history.length > 1 ? history.back() : go(UI.tab, false); break;
-    case 'openw': UI.wid = v; UI.open = null; UI.coreOpen = v === 'core'; go('workout'); break;
+    case 'openw': UI.wid = v; UI.wdate = el.dataset.d || today(); UI.open = null; UI.coreOpen = v === 'core'; if (S.draft && (S.draft.workoutId !== v || S.draft.date !== UI.wdate)) S.draft = null; go('workout'); break;
+    case 'wdate': {
+      const exists = S.sessions.some(s => s.workoutId === UI.wid && s.date === v);
+      if (S.draft && !S.draft.editing && !exists) { S.draft.date = v; save(); }
+      else S.draft = null;
+      UI.wdate = v; render(); break;
+    }
     case 'toggleex': UI.open = UI.open === exId ? null : exId; render(); break;
     case 'howto': UI.howto[exId] = !UI.howto[exId]; render(); break;
     case 'kg': { const e = EXERCISES[exId]; const l = d.logs[exId]; l.kg = Math.max(0, Math.round(((Number(l.kg) || 0) + Number(v) * e.step) * 100) / 100); save(); render(); break; }
@@ -518,6 +531,7 @@ app.addEventListener('click', async ev => {
     case 'portion': UI.mealDraft.comps[el.dataset.c] = Number(v); render(); break;
     case 'rmphoto': UI.mealDraft.photoId = null; render(); break;
     case 'savemeal': saveMeal(); break;
+    case 'savephoto': savePhoto(UI.mealDraft); break;
     case 'delmeal': if (confirm('¿Borrar esta comida?')) { const m = S.meals.find(x => x.id === UI.mealDraft.id); if (m?.photoId) photoDel(m.photoId); S.meals = S.meals.filter(x => x.id !== UI.mealDraft.id); save(); UI.mealDraft = null; toast('Comida borrada'); history.back(); } break;
     case 'pmode': UI.progMode = v; render(); break;
     case 'wk': UI.weekOff = Math.min(0, UI.weekOff + Number(v)); render(); break;
@@ -543,6 +557,15 @@ app.addEventListener('change', async ev => {
   }
   if (act === 'import' && el.files[0]) importData(el.files[0]);
 });
+async function savePhoto(m) {
+  const b = await photoGet(m.photoId); if (!b) { toast('No se encuentra la foto'); return; }
+  const name = `${m.date}-${(m.type || 'comida').toLowerCase()}.jpg`;
+  const file = new File([b], name, { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
 function guessType() { const h = new Date().getHours(); return h < 11 ? 'Desayuno' : h < 16 ? 'Comida' : h < 19 ? 'Merienda' : 'Cena'; }
 function saveMeal() {
   const m = UI.mealDraft;
