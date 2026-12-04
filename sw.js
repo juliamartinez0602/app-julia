@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra rápido y funcione sin conexión.
-const VERSION = 'appjulia-v3';
+const VERSION = 'appjulia-v4';
 const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'img/gluteo.jpg', 'img/espalda.jpg', 'img/cuadriceps.jpg', 'img/hombro.jpg', 'img/pierna.jpg', 'img/core.jpg'];

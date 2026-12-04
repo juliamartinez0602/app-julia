@@ -51,13 +51,14 @@ const shortRange = st => { const a = parse(st), b = parse(addDays(st, 6)); retur
 const fmtKg = v => (v == null || v === '') ? '—' : String(Math.round(v * 100) / 100).replace('.', ',');
 
 // ---------- Estado ----------
-function blank() { return { sessions: [], walks: {}, meals: [], ex: {}, draft: null }; }
+function blank() { return { sessions: [], walks: {}, meals: [], ex: {}, acts: [], draft: null }; }
+const ACT_TYPES = ['Pilates', 'Yoga', 'Bici', 'Correr', 'Nadar', 'Paseo largo', 'Entreno en casa', 'Baile', 'Otro'];
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) { S = blank(); }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('No se ha podido guardar: memoria llena'); } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-const UI = { tab: 'hoy', view: 'hoy', wid: null, wdate: null, open: null, howto: {}, coreOpen: false, mealId: null, mealDate: today(), progMode: 'semana', weekOff: 0, monthOff: 0, mealDraft: null };
+const UI = { tab: 'hoy', view: 'hoy', wid: null, wdate: null, actDraft: null, open: null, howto: {}, coreOpen: false, mealId: null, mealDate: today(), progMode: 'semana', weekOff: 0, monthOff: 0, mealDraft: null };
 
 function exState(id) {
   const e = EXERCISES[id];
@@ -68,6 +69,7 @@ const setsFor = (w, exId) => (w.sets && w.sets[exId]) || EXERCISES[exId].sets;
 const sessionsOn = d => S.sessions.filter(s => s.date === d);
 const sessionsWeek = st => { const end = addDays(st, 6); return S.sessions.filter(s => s.date >= st && s.date <= end); };
 const mainOnly = arr => arr.filter(s => s.workoutId !== 'core');
+const actsOn = d => (S.acts || []).filter(a => a.date === d);
 const mealsOn = d => S.meals.filter(m => m.date === d).sort((a, b) => MEAL_TYPES.indexOf(a.type) - MEAL_TYPES.indexOf(b.type));
 
 // ---------- Fotos (IndexedDB) ----------
@@ -179,6 +181,8 @@ function vHoy() {
     <div class="card"><div class="between"><span class="row" style="gap:6px;font-weight:600">${ic('walk', '#161616', 17)}¿Has caminado hoy?</span>
       <span class="row" style="gap:4px"><input class="field" style="width:64px;height:34px;text-align:center;padding:0 6px;background:#fff" inputmode="numeric" placeholder="min" data-act="walkmin" value="${walk.min ?? ''}"><span class="small">min</span></span></div>
       <div class="seg" style="margin-top:10px">${walkLevels.map(([v, l]) => `<button data-act="walk" data-v="${v}" class="${walk.level === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="card"><div class="between"><h2>¿Otra actividad?</h2><button class="pill" data-act="newact">${ic('plus', '#161616', 14)}Añadir</button></div>
+      ${actsOn(t).length ? `<div class="pills" style="margin-top:10px">${actsOn(t).map(a => `<button class="pill on" data-act="editact" data-v="${a.id}">${esc(a.type)}${a.min ? ` · ${a.min} min` : ''}</button>`).join('')}</div>` : `<span class="small" style="display:block;margin-top:6px">Pilates, bici, entreno en casa… lo que hagas fuera del gimnasio.</span>`}</div>
     <div class="card"><div class="between"><h2>Comidas de hoy</h2><a href="#" data-act="tab" data-v="comidas" class="small" style="color:${A}">Ver diario</a></div>
       <div class="slots" style="margin-top:12px">${slots}</div></div>
     ${daySummary(t)}
@@ -189,6 +193,7 @@ function daySummary(d) {
   const ss = sessionsOn(d), w = S.walks[d], ms = mealsOn(d);
   const parts = [];
   if (ss.length) parts.push(`has entrenado ${ss.map(s => workout(s.workoutId).name.toLowerCase()).join(' y ')}`);
+  const ac = actsOn(d); if (ac.length) parts.push(`has hecho ${ac.map(a => a.type.toLowerCase()).join(' y ')}`);
   if (w && w.level && w.level !== 'no') parts.push(`has caminado ${w.min ? w.min + ' min' : (w.level === 'poco' ? 'un poco' : 'bastante')}`);
   if (ms.length) parts.push(`has apuntado ${ms.length} comida${ms.length > 1 ? 's' : ''}`);
   if (!parts.length) return '';
@@ -349,6 +354,21 @@ function vMeal() {
   <div class="bottom-cta"><div class="inner"><button class="btn" data-act="savemeal">Guardar comida</button></div></div>`;
 }
 
+// --- Otra actividad ---
+function vAct() {
+  const a = UI.actDraft; const t = today();
+  const dayLabel = x => x === t ? 'Hoy' : x === addDays(t, -1) ? 'Ayer' : `${DAYS_MED[(parse(x).getDay() + 6) % 7]} ${parse(x).getDate()}`;
+  return `<div class="screen" style="padding-bottom:calc(110px + var(--safe-b))">
+    <div class="between"><button class="iconbtn" data-act="back" aria-label="Volver">${ic('back', '#161616', 18)}</button><h2>${a.id ? 'Editar actividad' : 'Otra actividad'}</h2><span style="width:42px"></span></div>
+    <div class="col" style="gap:8px"><h2>¿Qué has hecho?</h2><div class="pills">${ACT_TYPES.map(x => `<button class="pill ${a.type === x ? 'on' : ''}" data-act="atype" data-v="${x}">${x}</button>`).join('')}</div></div>
+    <div class="col" style="gap:6px"><span class="label" style="margin:0">¿Qué día?</span><div class="pills scroll">${[0, -1, -2, -3, -4, -5, -6].map(n => addDays(t, n)).map(x => `<button class="pill ${a.date === x ? 'on' : ''}" data-act="adate" data-v="${x}">${dayLabel(x)}</button>`).join('')}</div></div>
+    <label><span class="label" style="font-size:14px;font-weight:600;color:#161616">¿Cuánto rato? (minutos)</span><input class="field" inputmode="numeric" data-act="amin" value="${a.min ?? ''}" placeholder="Ej.: 45"></label>
+    <label><span class="label" style="font-size:14px;font-weight:600;color:#161616">Nota (opcional)</span><input class="field" data-act="anote" value="${esc(a.note)}" placeholder="${a.type === 'Otro' ? 'Ej.: pádel con amigas' : 'Ej.: clase de nivel medio'}"></label>
+    ${a.id ? `<button class="btn danger small" data-act="delact">${ic('trash', '#A3192E', 16)} Borrar actividad</button>` : ''}
+  </div>
+  <div class="bottom-cta"><div class="inner"><button class="btn" data-act="saveact">Guardar actividad</button></div></div>`;
+}
+
 // --- Progreso ---
 function plateAvg(meals) {
   const withC = meals.filter(m => m.comps && Object.keys(m.comps).length);
@@ -389,11 +409,13 @@ function vSemana() {
     const s = sessionsOn(d); const w = S.walks[d]; const ms = mealsOn(d);
     const effs = s.flatMap(x => Object.values(x.logs || {}).map(l => l.effort)).filter(Boolean);
     const eff = effs.length ? ['mas', 'igual', 'menos'].sort((a, b) => effs.filter(x => x === b).length - effs.filter(x => x === a).length)[0] : null;
-    const tr = s.length ? `<span class="row" style="gap:4px;font-size:12.5px;font-weight:600;color:${A}">${ic('dumb', A, 13)}${s.map(x => `<a href="#" data-act="openw" data-v="${x.workoutId}" data-d="${d}" style="color:${A};text-decoration:underline;text-underline-offset:2px">${workout(x.workoutId).name}</a>`).join(' + ')}</span>${eff ? `<span class="small">· ${effTxt[eff]}</span>` : ''}` : `<span class="small">${d > t ? '—' : 'Descanso'}</span>`;
+    const ac = actsOn(d);
+    const acTxt = ac.length ? `<span class="row" style="gap:4px;font-size:12.5px;font-weight:600">${ic('spark', '#161616', 13)}${ac.map(a => `<a href="#" data-act="editact" data-v="${a.id}" style="color:#161616;text-decoration:underline;text-underline-offset:2px">${esc(a.type)}${a.min ? ` ${a.min} min` : ''}</a>`).join(' + ')}</span>` : '';
+    const tr = s.length ? `<span class="row" style="gap:4px;font-size:12.5px;font-weight:600;color:${A}">${ic('dumb', A, 13)}${s.map(x => `<a href="#" data-act="openw" data-v="${x.workoutId}" data-d="${d}" style="color:${A};text-decoration:underline;text-underline-offset:2px">${workout(x.workoutId).name}</a>`).join(' + ')}</span>${eff ? `<span class="small">· ${effTxt[eff]}</span>` : ''}` : (ac.length ? '' : `<span class="small">${d > t ? '—' : 'Descanso'}</span>`);
     const wk = w && w.level && w.level !== 'no' ? (w.min ? `${w.min} min` : (w.level === 'poco' ? 'un poco' : 'bastante')) : '—';
     const th = ms.slice(0, 4).map(m => m.photoId ? `<img data-photo="${m.photoId}" alt="">` : `<span style="background:${COMPS.find(c => m.comps && m.comps[c.id])?.color || '#DADAD4'}"></span>`).join('');
     return `<div class="dayrow"><div class="daypill ${d === t ? 'today' : ''}"><span style="font-size:10px;opacity:.75">${DAYS_MED[i]}</span><span style="font-size:15px;font-weight:600">${parse(d).getDate()}</span></div>
-      <div class="grow col" style="gap:5px"><div class="row" style="gap:4px;flex-wrap:wrap">${tr}</div><div class="between"><span class="row small" style="gap:3px">${ic('walk', '#66665F', 12)}${wk}</span><div class="thumbs">${th}</div></div></div></div>`;
+      <div class="grow col" style="gap:5px"><div class="row" style="gap:4px;flex-wrap:wrap">${tr}${acTxt}</div><div class="between"><span class="row small" style="gap:3px">${ic('walk', '#66665F', 12)}${wk}</span><div class="thumbs">${th}</div></div></div></div>`;
   }).join('');
   const { avg, n } = plateAvg(meals);
   const adv = foodAdvice(meals);
@@ -413,8 +435,8 @@ function vSemana() {
       <div class="col" style="align-items:center;gap:0"><h1>${UI.weekOff === 0 ? 'Tu semana' : UI.weekOff === -1 ? 'Semana pasada' : 'Semana'}</h1><span class="small">${shortRange(st)}</span></div>
       <button class="iconbtn" data-act="wk" data-v="1" aria-label="Semana siguiente" ${UI.weekOff >= 0 ? 'disabled style="opacity:.35"' : ''}>${ic('fwd', '#161616', 18)}</button></div>
     ${progTabs()}
-    <div class="stats"><div class="stat dark"><span class="k">Entrenos</span><span class="v">${mainOnly(ss).length} de ${WEEK_GOAL}</span></div><div class="stat"><span class="k">Caminado</span><span class="v">${walked} día${walked === 1 ? '' : 's'}</span></div><div class="stat"><span class="k">Récords</span><span class="v">${recs}</span></div></div>
-    <div class="between"><h2>Día a día</h2><span class="row" style="gap:10px"><span class="legend"><span class="dotc" style="background:${A}"></span>Entreno</span><span class="legend">${ic('walk', '#66665F', 12)}Caminar</span></span></div>
+    <div class="stats"><div class="stat dark"><span class="k">Entrenos</span><span class="v">${mainOnly(ss).length} de ${WEEK_GOAL}</span></div><div class="stat"><span class="k">Caminado</span><span class="v">${walked} día${walked === 1 ? '' : 's'}</span></div><div class="stat"><span class="k">Otras</span><span class="v">${(S.acts || []).filter(a => a.date >= st && a.date <= days[6]).length}</span></div></div>
+    <div class="between"><h2>Día a día</h2><span class="row" style="gap:10px"><span class="legend"><span class="dotc" style="background:${A}"></span>Entreno</span><span class="legend">${ic('walk', '#66665F', 12)}Caminar</span><span class="legend">${ic('spark', '#66665F', 12)}Otra</span></span></div>
     <div class="col" style="gap:6px">${rows}</div>
     <span class="small">Toca un entreno para verlo o editarlo. ¿Se te olvidó apuntar uno? Ábrelo desde Entreno y elige el día.</span>
     <div class="card"><h2>Tu plato medio</h2>${n ? `<div class="row" style="gap:16px;margin-top:12px">${donut(avg, 76)}<div class="col" style="gap:5px">${COMPS.filter(c => avg[c.id] >= 1).map(c => `<span class="legend"><span class="dotc" style="background:${c.color}"></span>${c.name} · ${Math.round(avg[c.id])}%</span>`).join('')}</div></div><span class="small" style="display:block;margin-top:10px">Referencia de plato equilibrado: más o menos la mitad verdura, un cuarto proteína y un cuarto hidratos.</span>` : '<div class="empty">Aún no hay comidas con etiquetas esta semana.</div>'}</div>
@@ -436,7 +458,7 @@ function vMes() {
   let cells = DAYS_SHORT.map(d => `<span class="h">${d}</span>`).join('') + '<span></span>'.repeat(lead);
   for (let i = 1; i <= nDays; i++) {
     const d = ds(new Date(y, mo, i));
-    const cls = trainDays.has(d) ? 't' : walkDays.includes(d) ? 'w' : '';
+    const cls = trainDays.has(d) ? 't' : actsOn(d).length ? 'o' : walkDays.includes(d) ? 'w' : '';
     cells += `<span class="c ${cls} ${d === t ? 'today' : ''}">${i}</span>`;
   }
   // mejor progreso
@@ -451,7 +473,7 @@ function vMes() {
       <div class="col" style="align-items:center;gap:0"><h1>${cap(MONTHS[mo])}</h1><span class="small">${y}</span></div>
       <button class="iconbtn" data-act="mo" data-v="1" aria-label="Mes siguiente" ${UI.monthOff >= 0 ? 'disabled style="opacity:.35"' : ''}>${ic('fwd', '#161616', 18)}</button></div>
     ${progTabs()}
-    <div class="card"><div class="cal">${cells}</div><div class="row" style="gap:14px;margin-top:12px"><span class="legend"><span class="dotc" style="background:${A}"></span>Entreno</span><span class="legend"><span class="dotc" style="background:#E2BCC2"></span>Caminar</span></div></div>
+    <div class="card"><div class="cal">${cells}</div><div class="row" style="gap:14px;margin-top:12px"><span class="legend"><span class="dotc" style="background:${A}"></span>Entreno</span><span class="legend"><span class="dotc" style="background:#fff;border:1.5px solid ${A}"></span>Otra actividad</span><span class="legend"><span class="dotc" style="background:#E2BCC2"></span>Caminar</span></div></div>
     <div class="stats"><div class="stat dark"><span class="k">Entrenos</span><span class="v">${mainOnly(ss).length}</span></div><div class="stat"><span class="k">Días caminando</span><span class="v">${walkDays.length}</span></div><div class="stat"><span class="k">Récords</span><span class="v">${recs}</span></div></div>
     <div class="card soft"><div class="row" style="align-items:flex-start">${ic('star', A, 18)}<span style="font-size:12.5px;line-height:1.5">${mainOnly(ss).length ? `Has entrenado ${mainOnly(ss).length} veces en ${weeksInMonth} semanas.` : 'Aún no hay entrenos este mes.'} ${best ? `Lo que más ha mejorado: <b style="font-weight:600">${best[0]}, +${fmtKg(best[1])} kg</b>.` : ''}</span></div></div>
   </div>${nav()}`;
@@ -481,6 +503,7 @@ function render() {
   else if (UI.view === 'meal') html = vMeal();
   else if (UI.view === 'progreso') html = UI.progMode === 'mes' ? vMes() : vSemana();
   else if (UI.view === 'ajustes') html = vAjustes();
+  else if (UI.view === 'act') html = vAct();
   app.innerHTML = html;
   hydratePhotos();
 }
@@ -496,7 +519,7 @@ function openMeal(m) {
 app.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act, v = el.dataset.v, exId = el.dataset.ex;
-  if (['photo', 'import', 'kgin', 'repsin', 'note', 'mdesc', 'walkmin'].includes(act)) return; // inputs
+  if (['photo', 'import', 'kgin', 'repsin', 'note', 'mdesc', 'walkmin', 'amin', 'anote'].includes(act)) return; // inputs
   ev.preventDefault();
   const d = S.draft;
   switch (act) {
@@ -532,6 +555,12 @@ app.addEventListener('click', async ev => {
     case 'rmphoto': UI.mealDraft.photoId = null; render(); break;
     case 'savemeal': saveMeal(); break;
     case 'savephoto': savePhoto(UI.mealDraft); break;
+    case 'newact': UI.actDraft = { id: null, date: today(), type: 'Pilates', min: null, note: '' }; go('act'); break;
+    case 'editact': UI.actDraft = JSON.parse(JSON.stringify((S.acts || []).find(a => a.id === v))); go('act'); break;
+    case 'atype': UI.actDraft.type = v; render(); break;
+    case 'adate': UI.actDraft.date = v; render(); break;
+    case 'saveact': { const a = UI.actDraft; S.acts = S.acts || []; if (a.id) S.acts[S.acts.findIndex(x => x.id === a.id)] = a; else { a.id = uid(); S.acts.push(a); } save(); UI.actDraft = null; toast('Actividad guardada'); history.back(); break; }
+    case 'delact': if (confirm('¿Borrar esta actividad?')) { S.acts = S.acts.filter(x => x.id !== UI.actDraft.id); save(); UI.actDraft = null; toast('Actividad borrada'); history.back(); } break;
     case 'delmeal': if (confirm('¿Borrar esta comida?')) { const m = S.meals.find(x => x.id === UI.mealDraft.id); if (m?.photoId) photoDel(m.photoId); S.meals = S.meals.filter(x => x.id !== UI.mealDraft.id); save(); UI.mealDraft = null; toast('Comida borrada'); history.back(); } break;
     case 'pmode': UI.progMode = v; render(); break;
     case 'wk': UI.weekOff = Math.min(0, UI.weekOff + Number(v)); render(); break;
@@ -546,6 +575,8 @@ app.addEventListener('input', ev => {
   if (act === 'repsin') { d.logs[el.dataset.ex].reps = el.value === '' ? null : Number(el.value); save(); }
   if (act === 'note') { d.note = el.value; save(); }
   if (act === 'mdesc') UI.mealDraft.desc = el.value;
+  if (act === 'amin') { const n = parseInt(el.value, 10); UI.actDraft.min = isNaN(n) ? null : n; }
+  if (act === 'anote') UI.actDraft.note = el.value;
   if (act === 'walkmin') { const t = today(); const n = parseInt(el.value, 10); const w = Object.assign({}, S.walks[t], { min: isNaN(n) ? null : n }); if (n > 0 && (!w.level || w.level === 'no')) w.level = n >= 30 ? 'bastante' : 'poco'; S.walks[t] = w; save(); }
 });
 app.addEventListener('change', async ev => {
