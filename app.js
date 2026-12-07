@@ -394,11 +394,10 @@ function finishWorkout() {
 // --- Comidas ---
 function vComidas() {
   const d = UI.mealDate; const ms = mealsOn(d); const t = today();
-  const rows = ms.length ? ms.map(m => `<button class="meal" data-act="editmeal" data-v="${m.id}">
-      ${m.photoId ? `<img class="meal-photo" data-photo="${m.photoId}" alt="">` : `<span class="meal-photo" style="display:flex;align-items:center;justify-content:center">${donut(m.comps, 44, '#E4E4E0')}</span>`}
-      <span class="grow col" style="gap:2px"><span style="font-weight:600">${m.type}</span><span class="small">${esc(m.desc) || 'Sin descripción'}</span>
+  const rows = ms.length ? ms.map(m => `<button class="meal meal-v" data-act="editmeal" data-v="${m.id}">
+      <span class="grow col" style="gap:4px;align-self:stretch;justify-content:center"><span class="small" style="text-transform:uppercase;letter-spacing:.06em">${m.type}</span><span style="font-size:16px;font-weight:600;line-height:1.3">${esc(m.desc) || 'Sin descripción'}</span>
       <span class="row" style="gap:6px;flex-wrap:wrap">${COMPS.filter(c => m.comps && m.comps[c.id]).map(c => `<span class="legend"><span class="dotc" style="background:${c.color}"></span>${c.name}</span>`).join('')}</span></span>
-      ${m.photoId ? donut(m.comps, 34) : ''}</button>`).join('') : `<div class="empty">Aún no has apuntado comidas este día.</div>`;
+      ${m.photoId ? `<img class="meal-tall" data-photo="${m.photoId}" alt="">` : `<span class="meal-tall empty-ph">${donut(m.comps, 54, '#E9E9E4')}</span>`}`).join('') : `<div class="empty">Aún no has apuntado comidas este día.</div>`;
   return `<div class="screen">
     <div class="col" style="gap:1px"><span class="small">Diario de comidas</span><h1>Comidas</h1></div>
     <div class="between"><button class="iconbtn" data-act="mday" data-v="-1" aria-label="Día anterior">${ic('back', '#161616', 18)}</button>
@@ -415,10 +414,13 @@ function vMeal() {
   return `<div class="screen" style="padding-bottom:calc(110px + var(--safe-b))">
     <div class="between"><button class="iconbtn" data-act="back" aria-label="Volver">${ic('back', '#161616', 18)}</button><h2>${m.id ? 'Editar comida' : 'Añadir comida'}</h2><span style="width:42px"></span></div>
     <div class="pills scroll">${MEAL_TYPES.map(t => `<button class="pill ${m.type === t ? 'on' : ''}" data-act="mtype" data-v="${t}">${t}</button>`).join('')}</div>
-    <div class="photo-box">${m.photoId ? `<img data-photo="${m.photoId}" alt="Foto del plato">` : `<span class="col" style="align-items:center;color:#8A8A84">${ic('img', '#8A8A84', 28)}<span class="small">Sin foto (es opcional)</span></span>`}</div>
-    <div class="photo-actions"><label>${ic('cam', '#161616', 16)}Hacer foto<input type="file" accept="image/*" capture="environment" data-act="photo"></label><label>${ic('img', '#161616', 16)}De la galería<input type="file" accept="image/*" data-act="photo"></label>${m.photoId ? `<button class="pill" data-act="rmphoto" aria-label="Quitar foto">${ic('trash', '#161616', 15)}</button>` : ''}</div>
-    ${m.photoId ? `<button class="btn small ghost" data-act="savephoto">${ic('down', '#161616', 16)} Guardar en mis fotos</button>` : ''}
-    <label><span class="label" style="font-size:14px;font-weight:600;color:#161616">¿Qué has comido?</span><input class="field" data-act="mdesc" value="${esc(m.desc)}" placeholder="Ej.: pasta con pollo y calabacín"></label>
+    <div class="meal-top">
+      <label class="grow col" style="gap:6px"><span style="font-size:14px;font-weight:600">¿Qué has comido?</span><textarea class="field" data-act="mdesc" placeholder="Ej.: pasta con pollo y calabacín" style="height:150px">${esc(m.desc)}</textarea></label>
+      <div class="col" style="gap:6px;align-items:center">
+        <div class="photo-tall">${m.photoId ? `<img data-photo="${m.photoId}" alt="Foto del plato"><button class="photo-tab" data-act="savephoto" aria-label="Guardar en mis fotos">${ic('down', '#161616', 13, 2.5)}Guardar</button><button class="photo-x" data-act="rmphoto" aria-label="Quitar foto">×</button>` : `<span class="col" style="align-items:center;gap:4px;color:#8A8A84">${ic('img', '#8A8A84', 26)}<span class="small">Foto opcional</span></span>`}</div>
+        <div class="row" style="gap:6px"><label class="iconbtn" aria-label="Hacer foto" style="cursor:pointer">${ic('cam', '#161616', 18)}<input type="file" accept="image/*" capture="environment" data-act="photo" style="display:none"></label><label class="iconbtn" aria-label="Elegir de la galería" style="cursor:pointer">${ic('img', '#161616', 18)}<input type="file" accept="image/*" data-act="photo" style="display:none"></label></div>
+      </div>
+    </div>
     <div class="col" style="gap:8px"><h2>¿Qué lleva?</h2><div class="pills">${COMPS.map(c => `<button class="pill ${m.comps[c.id] != null ? 'on' : ''}" data-act="comp" data-v="${c.id}">${c.name}</button>`).join('')}</div></div>
     ${sel.length ? `<div class="col" style="gap:8px"><div class="between"><h2>¿Cuánto ocupa en el plato?</h2>${donut(m.comps, 38, '#fff')}</div>
       ${sel.map(c => `<div class="portion"><span class="lbl"><span class="dotc" style="background:${c.color}"></span>${c.name === 'Grasa saludable' ? 'Grasa' : c.name}</span><div class="seg">${PORTIONS.map(p => `<button data-act="portion" data-c="${c.id}" data-v="${p.v}" class="${m.comps[c.id] === p.v ? 'on' : ''}">${p.name}</button>`).join('')}</div></div>`).join('')}</div>` : ''}
@@ -467,6 +469,41 @@ function foodAdvice(meals) {
   if (!tips.length) tips.push('Semana muy equilibrada. ¡Sigue así!');
   return { good, tips };
 }
+function weekAdvice(st, days, ss, over) {
+  const wd = days.slice(0, 5); // lunes a viernes
+  const out = { train: { good: [], tips: [] }, walk: { good: [], tips: [] }, food: { good: [], tips: [] } };
+  // Entreno
+  const main = mainOnly(ss); const n = main.length;
+  if (n >= WEEK_GOAL) out.train.good.push(`Has cumplido tus ${WEEK_GOAL} entrenos. ¡Enhorabuena!`);
+  else if (!over) out.train.good.push(`Llevas ${n} de ${WEEK_GOAL} entrenos esta semana.`);
+  else if (n === WEEK_GOAL - 1) out.train.tips.push(`Has hecho ${n} de ${WEEK_GOAL}: te ha faltado solo uno. La semana que viene, si un día no puedes, recupéralo el viernes.`);
+  else out.train.tips.push(`Has hecho ${n} de ${WEEK_GOAL} entrenos. Prueba a dejar reservados de lunes a jueves a la 1:15 como si fueran una cita.`);
+  const done = new Set(main.map(s => s.workoutId)); if (done.has('esphom')) { done.add('espalda'); done.add('hombro'); } if (done.has('pierna')) { done.add('gluteo'); done.add('cuadriceps'); }
+  const miss = MAIN_ROTATION.filter(id => !done.has(id)).map(id => workout(id).name.toLowerCase());
+  if (miss.length && (n > 0 || !over)) out.train.tips.push(over ? `No has hecho ${miss.join(' ni ')}: empieza la próxima semana por ahí.` : `Te quedan: ${miss.join(', ')}.`);
+  const logs = ss.flatMap(s => Object.values(s.logs || {}));
+  const harder = logs.filter(l => l.effort === 'mas').length, easier = logs.filter(l => l.effort === 'menos').length;
+  if (harder >= 3) out.train.tips.push('Varios ejercicios te han costado más de lo normal: descansa bien y mantén los pesos antes de subir.');
+  else if (easier >= 3) out.train.good.push('Muchos ejercicios te han costado menos: vas más fuerte.');
+  const toUp = Object.keys(S.ex).filter(id => (S.ex[id].streak || 0) >= 2 && EXERCISES[id]).map(id => EXERCISES[id].name);
+  if (toUp.length) out.train.tips.push(`Te toca subir peso en: ${toUp.slice(0, 4).join(', ')}.`);
+  const knee = logs.filter(l => (l.tags || []).includes('Molestia en la rodilla')).length;
+  if (knee) out.train.tips.push(`Has notado molestias en la rodilla ${knee} ${knee === 1 ? 'vez' : 'veces'}: reduce el recorrido en esos ejercicios y haz el bloque de rodillas. Si sigue, consúltalo con un fisio.`);
+  const kneeDays = main.filter(s => s.knee).length, coreDays = main.filter(s => s.core).length;
+  if (over && n && kneeDays < 2) out.train.tips.push('Haz el bloque de rodillas (5 min) al menos 2 días por semana.');
+  if (over && n && coreDays < 2) out.train.tips.push('Mete el bloque de core y lumbar al menos 2 días: el jueves, que es más corto, es perfecto.');
+  if (kneeDays >= 2 && coreDays >= 2) out.train.good.push('Muy bien con el core y las rodillas.');
+  // Caminar (lunes a viernes)
+  const walkedWd = wd.filter(d => (S.walks[d] && S.walks[d].level && S.walks[d].level !== 'no') || actsOn(d).length).length;
+  const mins = wd.reduce((a, d) => a + (Number(S.walks[d]?.min) || 0), 0);
+  if (walkedWd >= 4) out.walk.good.push(`Has caminado o te has movido ${walkedWd} de 5 días entre semana${mins ? ` (${mins} min en total)` : ''}. ¡Genial para compensar las horas sentada!`);
+  else if (!over) out.walk.good.push(`Llevas ${walkedWd} día${walkedWd === 1 ? '' : 's'} moviéndote entre semana. Un paseo de 15–20 min después de comer suma mucho.`);
+  else out.walk.tips.push(`Te has movido ${walkedWd} de 5 días entre semana. Con tu trabajo sentada ayuda mucho un paseo de 15–20 min después de comer o al salir.`);
+  // Comida (lunes a viernes)
+  const meals = S.meals.filter(m => wd.includes(m.date));
+  const fa = foodAdvice(meals); out.food.good = fa.good; out.food.tips = fa.tips;
+  return out;
+}
 function progTabs() {
   return `<div class="seg">${[['semana', 'Semana'], ['mes', 'Mes']].map(([v, l]) => `<button data-act="pmode" data-v="${v}" class="${UI.progMode === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
@@ -476,7 +513,7 @@ function vSemana() {
   const ss = sessionsWeek(st);
   const walked = days.filter(d => S.walks[d] && S.walks[d].level && S.walks[d].level !== 'no').length;
   const recs = ss.reduce((a, s) => a + Object.values(s.logs || {}).filter(l => l.record).length, 0);
-  const meals = S.meals.filter(m => m.date >= st && m.date <= days[6]);
+  const meals = S.meals.filter(m => days.slice(0, 5).includes(m.date));
   const effTxt = { menos: 'costó menos', igual: 'como siempre', mas: 'costó más' };
   const rows = days.map((d, i) => {
     const s = sessionsOn(d); const w = S.walks[d]; const ms = mealsOn(d);
@@ -491,7 +528,9 @@ function vSemana() {
       <div class="grow col" style="gap:5px"><div class="row" style="gap:4px;flex-wrap:wrap">${tr}${acTxt}</div><div class="between"><span class="row small" style="gap:3px">${ic('walk', '#66665F', 12)}${wk}</span><div class="thumbs">${th}</div></div></div></div>`;
   }).join('');
   const { avg, n } = plateAvg(meals);
-  const adv = foodAdvice(meals);
+  const weekOver = UI.weekOff < 0 || parse(t).getDay() === 0 || parse(t).getDay() === 6;
+  const adv = weekAdvice(st, days, ss, weekOver);
+  const advBlock = (icon, title, x) => (x.good.length || x.tips.length) ? `<div class="col" style="gap:4px"><span class="row" style="gap:6px;font-weight:600;color:${A}">${ic(icon, A, 15)}${title}</span>${x.good.map(g => `<span style="font-size:12.5px;line-height:1.45;font-weight:600">${g}</span>`).join('')}${x.tips.map(g => `<span style="font-size:12.5px;line-height:1.45">${g}</span>`).join('')}</div>` : '';
   // pesos que han subido
   const ups = [];
   Object.keys(EXERCISES).forEach(id => {
@@ -512,8 +551,9 @@ function vSemana() {
     <div class="between"><h2>Día a día</h2><span class="row" style="gap:10px"><span class="legend"><span class="dotc" style="background:${A}"></span>Entreno</span><span class="legend">${ic('walk', '#66665F', 12)}Caminar</span><span class="legend">${ic('spark', '#66665F', 12)}Otra</span></span></div>
     <div class="col" style="gap:6px">${rows}</div>
     <span class="small">Toca un entreno para verlo o editarlo. ¿Se te olvidó apuntar uno? Ábrelo desde Entreno y elige el día.</span>
-    <div class="card"><h2>Tu plato medio</h2>${n ? `<div class="row" style="gap:16px;margin-top:12px">${donut(avg, 76)}<div class="col" style="gap:5px">${COMPS.filter(c => avg[c.id] >= 1).map(c => `<span class="legend"><span class="dotc" style="background:${c.color}"></span>${c.name} · ${Math.round(avg[c.id])}%</span>`).join('')}</div></div><span class="small" style="display:block;margin-top:10px">Referencia de plato equilibrado: más o menos la mitad verdura, un cuarto proteína y un cuarto hidratos.</span>` : '<div class="empty">Aún no hay comidas con etiquetas esta semana.</div>'}</div>
-    <div class="card soft"><div class="row" style="align-items:flex-start">${ic('spark', A, 18)}<div class="col" style="gap:6px"><span style="font-weight:600;color:${A}">Para la semana que viene</span>${adv.tips.map(x => `<span style="font-size:12.5px;line-height:1.45">${x}</span>`).join('')}${adv.good.length ? `<span style="font-size:12.5px;font-weight:600">${adv.good.join(' ')}</span>` : ''}${mainOnly(ss).length >= WEEK_GOAL ? `<span style="font-size:12.5px">Has cumplido tus ${WEEK_GOAL} entrenos. ¡Enhorabuena!</span>` : ''}</div></div></div>
+    <div class="card"><h2>Tu plato medio <span class="small" style="font-weight:400">· de lunes a viernes</span></h2>${n ? `<div class="row" style="gap:16px;margin-top:12px">${donut(avg, 76)}<div class="col" style="gap:5px">${COMPS.filter(c => avg[c.id] >= 1).map(c => `<span class="legend"><span class="dotc" style="background:${c.color}"></span>${c.name} · ${Math.round(avg[c.id])}%</span>`).join('')}</div></div><span class="small" style="display:block;margin-top:10px">Referencia de plato equilibrado: más o menos la mitad verdura, un cuarto proteína y un cuarto hidratos.</span>` : '<div class="empty">Aún no hay comidas con etiquetas esta semana.</div>'}</div>
+    <div class="card soft col" style="gap:12px"><div class="col" style="gap:2px"><span style="font-weight:600;font-size:15px;color:${A}">${weekOver ? 'Para la semana que viene' : 'Cómo vas esta semana'}</span><span class="small" style="color:#7A3E45">Cuenta de lunes a viernes: el fin de semana es para disfrutar.</span></div>
+      ${advBlock('dumb', 'Entreno', adv.train)}${advBlock('walk', 'Moverte', adv.walk)}${advBlock('plate', 'Comida', adv.food)}</div>
     <div class="card"><h2>Pesos que han subido</h2>${ups.length ? `<div style="margin-top:6px">${ups.map(([nm, v]) => `<div class="between" style="height:32px"><span style="font-size:13px">${nm}</span><span class="row" style="gap:3px;font-size:12px;color:${A}">${ic('up', A, 13, 2.5)}${v}</span></div>`).join('')}</div>` : '<div class="small" style="margin-top:6px">Esta semana aún no has subido peso. ¡Ya llegará!</div>'}</div>
   </div>${nav()}`;
 }
