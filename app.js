@@ -26,7 +26,10 @@ const ICONS = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   core: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>',
-  note: '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>'
+  note: '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cup: '<path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
 };
 function ic(n, c = 'currentColor', s = 20, w = 2) {
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -58,7 +61,7 @@ try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE_KEY) || '
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('No se ha podido guardar: memoria llena'); } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-const UI = { play: null, hist: {}, tab: 'hoy', view: 'hoy', wid: null, wdate: null, actDraft: null, blocks: {}, reorder: false, pickShort: false, pickFor: null, customName: '', open: null, howto: {}, coreOpen: false, mealId: null, mealDate: today(), progMode: 'semana', weekOff: 0, monthOff: 0, mealDraft: null };
+const UI = { mealStyle: 'A', play: null, hist: {}, tab: 'hoy', view: 'hoy', wid: null, wdate: null, actDraft: null, blocks: {}, reorder: false, pickShort: false, pickFor: null, customName: '', open: null, howto: {}, coreOpen: false, mealId: null, mealDate: today(), progMode: 'semana', weekOff: 0, monthOff: 0, mealDraft: null };
 
 function exState(id) {
   const e = exDef(id);
@@ -109,7 +112,7 @@ let rafOn = false;
 function animLoop(ts) {
   const svgs = document.querySelectorAll('svg[data-fig].playing');
   svgs.forEach(svg => {
-    const k = svg.dataset.fig, a = FIGS[k], b = FIG_END[k]; if (!b) return;
+    const k = svg.dataset.fig, a = FIGS[k], b = (typeof FIG_END !== 'undefined') && FIG_END[k]; if (!b) return;
     const ph = (ts % 2600) / 2600, t = (1 - Math.cos(ph * 2 * Math.PI)) / 2;
     svg.querySelectorAll('polyline[data-i]').forEach(pl => { const i = +pl.dataset.i; pl.setAttribute('points', a.b[i].map((v, j) => (v + (b.b[i][j] - v) * t).toFixed(1)).join(',')); });
     const h = svg.querySelector('.fh'); h.setAttribute('cx', a.h[0] + (b.h[0] - a.h[0]) * t); h.setAttribute('cy', a.h[1] + (b.h[1] - a.h[1]) * t);
@@ -120,7 +123,7 @@ function applyAnim() {
   document.querySelectorAll('.anim svg[data-fig]').forEach(svg => svg.classList.toggle('playing', svg.dataset.fig === UI.play));
   if (UI.play && !rafOn) { rafOn = true; requestAnimationFrame(animLoop); }
 }
-const animBox = (fig, cls = 'fig-big') => FIG_END[fig] ? `<div class="${cls} anim" data-act="anim" data-v="${fig}" role="button" aria-label="Ver el movimiento">${figSVG(fig)}<span class="anim-hint">${ic('fwd', '#fff', 11, 3)}${UI.play === fig ? 'Pausar' : 'Ver movimiento'}</span></div>` : `<div class="${cls}">${figSVG(fig)}</div>`;
+const animBox = (fig, cls = 'fig-big') => (typeof FIG_END !== 'undefined' && FIG_END[fig]) ? `<div class="${cls} anim" data-act="anim" data-v="${fig}" role="button" aria-label="Ver el movimiento">${figSVG(fig)}<span class="anim-hint">${ic('fwd', '#fff', 11, 3)}${UI.play === fig ? 'Pausar' : 'Ver movimiento'}</span></div>` : `<div class="${cls}">${figSVG(fig)}</div>`;
 
 // ---------- Visor de fotos ----------
 async function viewPhoto(id) {
@@ -239,17 +242,38 @@ function vHoy() {
     ${todayCard}
     <div class="between"><h2>${todayS.length ? '¿Algo más hoy?' : '¿Qué entrenas hoy?'}</h2><span class="small">${mainOnly(wk).length} de ${WEEK_GOAL} esta semana</span></div>
     ${todayS.length ? `<div class="minis">${[...WORKOUTS, CORE].map(w => `<button class="mini" data-act="openw" data-v="${w.id}"><span class="mini-img" style="background-image:url('${w.cover}')">${doneW.has(w.id) ? `<span class="mini-check">${ic('check', '#fff', 11, 3)}</span>` : ''}</span><span class="mini-name">${w.id === 'core' ? 'Core' : w.name}</span></button>`).join('')}</div>` : `<div class="tiles">${tiles}<button class="cover tile" data-act="openw" data-v="core" style="background-image:url('${CORE.cover}')"><span class="meta">15 min</span><span class="name">Core y rodillas</span></button></div>`}
+    ${mealsToday(t, meals)}
     <div class="card"><div class="between"><span class="row" style="gap:6px;font-weight:600">${ic('walk', '#161616', 17)}¿Has caminado hoy?</span>
       <span class="row" style="gap:4px"><input class="field" style="width:64px;height:34px;text-align:center;padding:0 6px;background:#fff" inputmode="numeric" placeholder="min" data-act="walkmin" value="${walk.min ?? ''}"><span class="small">min</span></span></div>
       <div class="seg" style="margin-top:10px">${walkLevels.map(([v, l]) => `<button data-act="walk" data-v="${v}" class="${walk.level === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="card"><div class="between"><h2>¿Otra actividad?</h2><button class="pill" data-act="newact">${ic('plus', '#161616', 14)}Añadir</button></div>
       ${actsOn(t).length ? `<div class="pills" style="margin-top:10px">${actsOn(t).map(a => `<button class="pill on" data-act="editact" data-v="${a.id}">${esc(a.type)}${a.min ? ` · ${a.min} min` : ''}</button>`).join('')}</div>` : `<span class="small" style="display:block;margin-top:6px">Pilates, bici, entreno en casa… lo que hagas fuera del gimnasio.</span>`}</div>
-    <div class="card"><div class="between"><h2>Comidas de hoy</h2><a href="#" data-act="tab" data-v="comidas" class="small" style="color:${A}">Ver diario</a></div>
-      <div class="slots" style="margin-top:12px">${slots}</div></div>
     ${daySummary(t)}
   </div>${nav()}`;
 }
 
+const MEAL_ICON = { Desayuno: 'sun', Comida: 'plate', Merienda: 'cup', Cena: 'moon' };
+function mealsToday(t, meals) {
+  const types = ['Desayuno', 'Comida', 'Merienda', 'Cena'];
+  const extra = meals.filter(m => !types.includes(m.type));
+  const head = `<div class="between"><h2>Comidas de hoy</h2><a href="#" data-act="tab" data-v="comidas" class="small" style="color:${A}">Ver diario</a></div>`;
+  if (UI.mealStyle === 'B') {
+    const rows = types.map(type => {
+      const m = meals.find(x => x.type === type);
+      const icon = `<span class="mrow-ic">${ic(MEAL_ICON[type], m ? '#fff' : A, 17)}</span>`;
+      if (m) return `<button class="mrow done" data-act="editmeal" data-v="${m.id}">${icon}<span class="grow col" style="gap:1px;text-align:left"><span class="small">${type}</span><span class="mrow-t">${esc(m.desc) || 'Apuntado'}</span></span>${m.photoId ? `<img class="mrow-ph" data-photo="${m.photoId}" alt="">` : donut(m.comps, 40, '#fff')}</button>`;
+      return `<button class="mrow" data-act="newmeal" data-v="${type}" data-d="${t}">${icon}<span class="grow col" style="gap:1px;text-align:left"><span class="small">${type}</span><span class="mrow-t muted" style="font-weight:400">Añadir</span></span><span class="mrow-add">${ic('plus', A, 16, 2.5)}</span></button>`;
+    }).join('');
+    return `<div class="card col" style="gap:10px">${head}<div class="col" style="gap:6px">${rows}</div></div>`;
+  }
+  // Opción A: tarjetas verticales con foto
+  const cards = types.map(type => {
+    const m = meals.find(x => x.type === type);
+    if (m) return `<button class="mcard" data-act="editmeal" data-v="${m.id}">${m.photoId ? `<img data-photo="${m.photoId}" alt="">` : `<span class="mcard-donut">${donut(m.comps, 54, '#F3F3F1')}</span>`}<span class="mcard-txt"><span class="mcard-type">${type}</span><span class="mcard-desc">${esc(m.desc) || ''}</span></span></button>`;
+    return `<button class="mcard empty" data-act="newmeal" data-v="${type}" data-d="${t}"><span class="mcard-plus">${ic('plus', A, 18, 2.5)}</span><span class="mcard-type" style="color:var(--text)">${type}</span></button>`;
+  }).join('') + extra.map(m => `<button class="mcard" data-act="editmeal" data-v="${m.id}">${m.photoId ? `<img data-photo="${m.photoId}" alt="">` : `<span class="mcard-donut">${donut(m.comps, 54, '#F3F3F1')}</span>`}<span class="mcard-txt"><span class="mcard-type">${m.type}</span><span class="mcard-desc">${esc(m.desc) || ''}</span></span></button>`).join('');
+  return `<div class="col" style="gap:10px">${head}<div class="mcards">${cards}</div></div>`;
+}
 function backupNag() {
   const t = today(); const ref = S.lastBackup || S.since || t;
   const days = Math.round((parse(t) - parse(ref)) / 86400000);
@@ -675,6 +699,12 @@ function vAjustes() {
 // ---------- Render y eventos ----------
 const app = document.getElementById('app');
 function render() {
+  try { renderInner(); } catch (err) {
+    console.error(err);
+    app.innerHTML = `<div class="screen"><div class="card soft col" style="gap:8px"><span style="font-weight:600;color:${A}">Algo ha fallado al abrir esta pantalla</span><span style="font-size:12.5px;line-height:1.45">Seguramente algún archivo de la app en GitHub no está actualizado. Sube otra vez todos los archivos de la última versión. Tus datos no se han perdido.</span><span class="small">Detalle: ${esc(err.message)}</span><button class="btn small" data-act="tab" data-v="hoy">Volver a Hoy</button></div></div>`;
+  }
+}
+function renderInner() {
   let html = '';
   if (UI.view === 'hoy') html = vHoy();
   else if (UI.view === 'entreno') html = vEntreno();
