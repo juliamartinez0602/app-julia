@@ -13,7 +13,7 @@ const EXERCISES = {
     fig: 'hip'
   },
   stepup: {
-    name: 'Step-up', sets: 3, reps: 10, repsLabel: '10 por pierna', kg: 0, step: 1, isNew: true,
+    name: 'Step-up', sets: 3, reps: 10, repsLabel: '10 por pierna', kg: 0, step: 0.5, isNew: true,
     unit: 'kg por mancuerna (0 = sin peso)',
     tip: 'Todo el pie encima del banco. Sube empujando con el talón de arriba y baja lento, contando 3 segundos.',
     steps: ['Banco o cajón a la altura de la rodilla o un poco más bajo.', 'Apoya todo el pie encima e inclina un poco el tronco hacia delante.', 'Sube empujando con el talón de la pierna de arriba: la de abajo solo acompaña.', 'Baja lento, unos 3 segundos: es la parte que más trabaja el glúteo bajo.'],
@@ -22,7 +22,7 @@ const EXERCISES = {
     fig: 'stepup'
   },
   patada: {
-    name: 'Patada de glúteo en polea', sets: 3, reps: 12, repsLabel: '12 por pierna', kg: 5, step: 2.5, isNew: true,
+    name: 'Patada de glúteo en polea', sets: 3, reps: 12, repsLabel: '12 por pierna', kg: 5, step: 1.25, isNew: true,
     unit: 'kg',
     tip: 'Empuja la pierna hacia atrás y un poco arriba sin arquear la zona lumbar. Aguanta 1 s y vuelve despacio.',
     steps: ['Tobillera en la polea baja. Agárrate a la máquina e inclina un poco el cuerpo.', 'Rodilla casi estirada y abdomen firme.', 'Lleva la pierna hacia atrás y un poco arriba hasta apretar el glúteo.', 'Aguanta 1 s y vuelve despacio sin apoyar el pie.'],
@@ -67,7 +67,7 @@ const EXERCISES = {
     fig: 'remo'
   },
   remouna: {
-    name: 'Remo con mancuerna a una mano', sets: 3, reps: 10, repsLabel: '10 por brazo', kg: 7, step: 1, isNew: true,
+    name: 'Remo con mancuerna a una mano', sets: 3, reps: 10, repsLabel: '10 por brazo', kg: 7, step: 0.5, isNew: true,
     unit: 'kg',
     tip: 'Rodilla y mano en el banco, espalda plana. Lleva la mancuerna hacia la cadera.',
     steps: ['Apoya una rodilla y la mano del mismo lado en el banco.', 'Espalda plana, paralela al suelo.', 'Tira de la mancuerna hacia la cadera con el codo pegado al cuerpo.', 'Baja controlando hasta estirar el brazo.'],
@@ -94,7 +94,7 @@ const EXERCISES = {
     fig: 'hack'
   },
   goblet: {
-    name: 'Sentadilla goblet con talones elevados', sets: 3, reps: 10, repsLabel: '10', kg: 9, step: 1.5,
+    name: 'Sentadilla goblet con talones elevados', sets: 3, reps: 10, repsLabel: '10', kg: 9, step: 0.5,
     unit: 'kg',
     tip: 'Mancuerna pegada al pecho y tronco recto. Baja controlando con las rodillas hacia delante.',
     steps: ['Talones sobre un disco o cuña, pies a la anchura de la cadera.', 'Sujeta la mancuerna en vertical pegada al pecho.', 'Baja recta, dejando que las rodillas avancen, hasta donde controles.', 'Sube empujando con todo el pie.'],
@@ -121,7 +121,7 @@ const EXERCISES = {
     fig: 'aductora'
   },
   press: {
-    name: 'Press de hombro con mancuernas', sets: 3, reps: 10, repsLabel: '10', kg: 7.5, step: 1.5,
+    name: 'Press de hombro con mancuernas', sets: 3, reps: 10, repsLabel: '10', kg: 7.5, step: 0.5,
     unit: 'kg por mancuerna',
     tip: 'Espalda apoyada. Sube las mancuernas por encima de la cabeza sin arquear la espalda.',
     steps: ['Sentada con la espalda apoyada y las mancuernas a la altura de los hombros.', 'Codos un poco por delante del cuerpo.', 'Sube hasta casi estirar los brazos.', 'Baja controlando hasta la altura de las orejas.'],
@@ -130,7 +130,7 @@ const EXERCISES = {
     fig: 'press'
   },
   laterales: {
-    name: 'Elevaciones laterales', sets: 3, reps: 12, repsLabel: '12', kg: 5, step: 1, unit: 'kg por mancuerna (bajando a 3)',
+    name: 'Elevaciones laterales', sets: 3, reps: 12, repsLabel: '12', kg: 5, step: 0.5, unit: 'kg por mancuerna (bajando a 3)',
     tip: 'Sube los brazos hacia los lados hasta la altura de los hombros, con los codos un poco doblados.',
     steps: ['De pie, mancuernas a los lados y codos un poco flexionados.', 'Sube los brazos hacia los lados hasta la altura del hombro.', 'Baja despacio.', 'Cuando cueste, baja a un peso menor y termina la serie.'],
     errors: ['Subir los hombros hacia las orejas', 'Balancear el cuerpo'],
@@ -138,7 +138,7 @@ const EXERCISES = {
     fig: 'laterales'
   },
   pajaros: {
-    name: 'Pájaros (hombro trasero)', sets: 3, reps: 15, repsLabel: '15', kg: 3, step: 1, isNew: true,
+    name: 'Pájaros (hombro trasero)', sets: 3, reps: 15, repsLabel: '15', kg: 3, step: 0.5, isNew: true,
     unit: 'kg por mancuerna',
     tip: 'Sentada e inclinada sobre los muslos, abre los brazos como alas. Ayuda mucho a la postura.',
     steps: ['Siéntate en el borde del banco e inclina el tronco sobre los muslos.', 'Mancuernas colgando, codos un poco doblados.', 'Abre los brazos hacia los lados como si fueran alas.', 'Baja despacio.'],
@@ -150,19 +150,42 @@ const EXERCISES = {
   plancha: { name: 'Plancha', sets: 3, reps: 30, repsLabel: '30 s', core: true, tip: 'Codos bajo los hombros y cuerpo recto. Aprieta abdomen y glúteo.', steps: ['Antebrazos en el suelo, codos bajo los hombros.', 'Cuerpo recto de cabeza a talones.', 'Aprieta abdomen y glúteo y respira normal.'], errors: ['Hundir la cadera', 'Subir mucho el culo'], easy: 'Con las rodillas apoyadas.', fig: 'plancha' },
   deadbug: { name: 'Dead bug', sets: 3, reps: 10, repsLabel: '10', core: true, tip: 'Zona lumbar pegada al suelo. Estira brazo y pierna contrarios, despacio.', steps: ['Boca arriba, brazos al techo y rodillas a 90°.', 'Pega la zona lumbar al suelo.', 'Estira a la vez un brazo hacia atrás y la pierna contraria.', 'Vuelve y cambia de lado.'], errors: ['Despegar la zona lumbar', 'Hacerlo rápido'], easy: 'Mueve solo las piernas.', fig: 'deadbug' },
   planchalat: { name: 'Plancha lateral', sets: 2, reps: 20, repsLabel: '20 s por lado', core: true, tip: 'Apoyada en el antebrazo, cadera arriba y cuerpo en línea.', steps: ['De lado, codo bajo el hombro.', 'Sube la cadera hasta dejar el cuerpo en línea.', 'Aguanta y cambia de lado.'], errors: ['Dejar caer la cadera'], easy: 'Con las rodillas apoyadas.', fig: 'planchalat' },
+  puente: { name: 'Puente de glúteo', sets: 3, reps: 12, repsLabel: '12', core: true, tip: 'Boca arriba, rodillas dobladas. Sube la cadera apretando el glúteo, sin arquear la lumbar. Muy bueno para la zona lumbar y las rodillas.', steps: ['Boca arriba, rodillas dobladas y pies apoyados a la anchura de la cadera.', 'Aprieta el abdomen y sube la cadera apretando el glúteo.', 'Aguanta 2 s arriba y baja despacio.'], errors: ['Arquear la lumbar al subir', 'Empujar con las puntas'], easy: 'Menos recorrido.', fig: 'puente' },
+  piernarecta: { name: 'Elevación de pierna recta', sets: 2, reps: 12, repsLabel: '12 por pierna', core: true, knee: true, tip: 'Fortalece el cuádriceps sin cargar la rodilla. Pierna estirada y muslo apretado al subir.', steps: ['Boca arriba, una rodilla doblada y la otra pierna estirada.', 'Aprieta el muslo de la pierna estirada (la rótula sube).', 'Sube la pierna estirada hasta la altura de la otra rodilla y baja despacio.'], errors: ['Doblar la rodilla al subir', 'Hacerlo con impulso'], easy: 'Menos repeticiones y más despacio.', fig: 'piernarecta' },
+  pared: { name: 'Sentadilla isométrica en pared', sets: 3, reps: 30, repsLabel: '30 s', core: true, knee: true, tip: 'Espalda contra la pared y rodillas a unos 60–90°. Aguantar en estático suele ser amable con las rodillas: baja solo hasta donde no duela.', steps: ['Espalda apoyada en la pared y pies un paso por delante.', 'Baja hasta que las rodillas estén entre 60 y 90°, sin dolor.', 'Rodillas en línea con los pies. Aguanta respirando normal.'], errors: ['Bajar más de lo que tu rodilla tolera', 'Rodillas hacia dentro'], easy: 'Menos profundidad y menos tiempo.', fig: 'pared' },
+  almeja: { name: 'Almeja con banda', sets: 2, reps: 15, repsLabel: '15 por lado', core: true, knee: true, tip: 'Tumbada de lado, abre la rodilla de arriba sin mover la cadera. Fortalece el glúteo medio, que ayuda a que la rodilla no se vaya hacia dentro.', steps: ['De lado, rodillas dobladas y pies juntos. Banda por encima de las rodillas.', 'Sin separar los pies, abre la rodilla de arriba.', 'Baja despacio. Que la cadera no ruede hacia atrás.'], errors: ['Girar la cadera hacia atrás', 'Hacerlo rápido'], easy: 'Sin banda.', fig: 'almeja' },
   birddog: { name: 'Bird dog', sets: 3, reps: 10, repsLabel: '10 por lado', core: true, tip: 'A cuatro patas, estira brazo y pierna contrarios sin mover la espalda.', steps: ['A cuatro patas, manos bajo hombros y rodillas bajo cadera.', 'Estira un brazo hacia delante y la pierna contraria hacia atrás.', 'Aguanta 2 s y cambia.'], errors: ['Girar la cadera', 'Arquear la espalda'], easy: 'Mueve solo la pierna.', fig: 'birddog' }
+};
+
+// Ejercicios alternativos (para cuando una máquina está ocupada)
+Object.assign(EXERCISES, {
+  rdl: { name: 'Peso muerto rumano', sets: 3, reps: 10, repsLabel: '10', kg: 8, step: 0.5, unit: 'kg por mancuerna', alt: true, tip: 'Cadera atrás, espalda recta y pesas pegadas a las piernas. Sube apretando glúteo.', steps: ['De pie con una mancuerna en cada mano.', 'Rodillas un poco flexionadas, lleva la cadera atrás bajando las pesas pegadas a las piernas.', 'Baja hasta notar estiramiento detrás del muslo y sube apretando el glúteo.'], errors: ['Redondear la espalda'], easy: 'Sin peso, tocando la pared con el glúteo.', fig: null },
+  bulgara: { name: 'Sentadilla búlgara', sets: 3, reps: 10, repsLabel: '10 por pierna', kg: 0, step: 0.5, unit: 'kg por mancuerna', alt: true, tip: 'Pie de atrás en el banco. Baja con la pierna de delante inclinando un poco el tronco.', steps: ['Empeine del pie de atrás apoyado en un banco.', 'Baja recta con la pierna de delante.', 'Sube empujando con el talón de delante.'], errors: ['Pie de delante demasiado cerca del banco'], easy: 'Sin peso y menos recorrido.', fig: null },
+  zancada: { name: 'Zancada atrás', sets: 3, reps: 10, repsLabel: '10 por pierna', kg: 0, step: 0.5, unit: 'kg por mancuerna', alt: true, tip: 'Da un paso atrás y baja controlando. Más amable con la rodilla que la zancada hacia delante.', steps: ['De pie, da un paso largo hacia atrás.', 'Baja hasta que la rodilla de atrás casi toque el suelo.', 'Vuelve empujando con la pierna de delante.'], errors: ['Rodilla de delante hacia dentro'], easy: 'Agarrada a algo para el equilibrio.', fig: null },
+  prensa: { name: 'Prensa de piernas', sets: 3, reps: 12, repsLabel: '12', kg: 40, step: 2.5, unit: 'kg', alt: true, tip: 'Pies a la anchura de la cadera. Pies más altos en la plataforma = más glúteo.', steps: ['Espalda bien apoyada.', 'Baja controlando hasta unos 90°.', 'Empuja sin bloquear las rodillas.'], errors: ['Despegar la zona lumbar'], easy: 'Menos peso.', fig: null },
+  abdbanda: { name: 'Abducción con banda de pie', sets: 3, reps: 15, repsLabel: '15 por pierna', kg: null, step: 0.5, unit: 'banda', alt: true, tip: 'Banda en los tobillos, lleva la pierna hacia el lado sin inclinarte.', steps: ['De pie, agarrada a algo.', 'Abre la pierna hacia el lado.', 'Vuelve despacio.'], errors: ['Inclinar el tronco'], easy: 'Sin banda.', fig: null },
+  remomaq: { name: 'Remo en máquina', sets: 3, reps: 12, repsLabel: '12', kg: 20, step: 2.5, unit: 'kg', alt: true, tip: 'Pecho en el respaldo y tira juntando omóplatos.', steps: ['Pecho apoyado.', 'Tira llevando los codos atrás.', 'Vuelve controlando.'], errors: ['Subir los hombros'], easy: 'Menos peso.', fig: null },
+  facepull: { name: 'Face pull en polea', sets: 3, reps: 15, repsLabel: '15', kg: 7.5, step: 1.25, unit: 'kg', alt: true, tip: 'Cuerda a la altura de la cara, tira abriendo los codos. Muy bueno para la postura.', steps: ['Polea a la altura de la cara con cuerda.', 'Tira hacia la cara separando las manos.', 'Vuelve despacio.'], errors: ['Tirar con la espalda baja'], easy: 'Menos peso.', fig: null }
+});
+
+// Calentamiento (movilidad suave antes de entrenar)
+const WARMUP = {
+  lower: ['3–5 min de bici o elíptica suave', '10 círculos de cadera por lado', '10 balanceos de pierna adelante-atrás por lado', '10 movilidad de tobillo: rodilla hacia la pared, sin levantar el talón', '10 puentes de glúteo lentos', '10 sentadillas sin peso, despacio y hasta donde no moleste la rodilla'],
+  upper: ['10 círculos de brazos hacia delante y hacia atrás', '8 gato-vaca a cuatro patas (moviliza la lumbar)', '8 rotaciones de tronco a cuatro patas por lado', '15 aperturas con banda elástica', '10 elevaciones de brazos con palo o banda por encima de la cabeza']
 };
 
 // Entrenos. "short" = versión corta. Las series/reps se pueden sobrescribir por entreno.
 const WORKOUTS = [
-  { id: 'gluteo', name: 'Glúteo', cover: 'img/gluteo.jpg', min: 50, items: ['hip', 'stepup', 'patada', 'abductora', 'curl'], short: ['hip', 'stepup', 'abductora'] },
-  { id: 'espalda', name: 'Espalda', cover: 'img/espalda.jpg', min: 40, items: ['jalon', 'remo', 'remouna', 'pullover'], short: ['jalon', 'remo', 'remouna'] },
-  { id: 'cuadriceps', name: 'Cuádriceps', cover: 'img/cuadriceps.jpg', min: 40, items: ['hack', 'goblet', 'extension', 'aductora'], short: ['hack', 'extension', 'aductora'] },
-  { id: 'hombro', name: 'Hombro', cover: 'img/hombro.jpg', min: 30, items: ['press', 'laterales', 'pajaros'], short: ['press', 'laterales'] },
-  { id: 'pierna', name: 'Pierna completa', cover: 'img/pierna.jpg', min: 45, optional: true, items: ['hip', 'hack', 'stepup', 'curl'], short: ['hip', 'hack', 'stepup'], sets: { hip: 3, hack: 3 } },
-  { id: 'esphom', name: 'Espalda + hombro', cover: 'img/espalda.jpg', min: 45, combo: true, items: ['jalon', 'remo', 'press', 'laterales'], short: ['jalon', 'remo', 'press', 'laterales'] }
+  { id: 'gluteo', warm: 'lower', name: 'Glúteo', cover: 'img/gluteo.jpg', min: 50, items: ['hip', 'stepup', 'patada', 'abductora', 'curl'], short: ['hip', 'stepup', 'abductora'] },
+  { id: 'espalda', warm: 'upper', name: 'Espalda', cover: 'img/espalda.jpg', min: 40, items: ['jalon', 'remo', 'remouna', 'pullover'], short: ['jalon', 'remo', 'remouna'] },
+  { id: 'cuadriceps', warm: 'lower', name: 'Cuádriceps', cover: 'img/cuadriceps.jpg', min: 40, items: ['hack', 'goblet', 'extension', 'aductora'], short: ['hack', 'extension', 'aductora'] },
+  { id: 'hombro', warm: 'upper', name: 'Hombro', cover: 'img/hombro.jpg', min: 30, items: ['press', 'laterales', 'pajaros'], short: ['press', 'laterales'] },
+  { id: 'pierna', warm: 'lower', name: 'Pierna completa', cover: 'img/pierna.jpg', min: 45, optional: true, items: ['hip', 'hack', 'stepup', 'curl'], short: ['hip', 'hack', 'stepup'], sets: { hip: 3, hack: 3 } },
+  { id: 'esphom', warm: 'upper', name: 'Espalda + hombro', cover: 'img/espalda.jpg', min: 45, combo: true, items: ['jalon', 'remo', 'press', 'laterales'], short: ['jalon', 'remo', 'press', 'laterales'] }
 ];
-const CORE = { id: 'core', name: 'Core', cover: 'img/core.jpg', min: 10, items: ['plancha', 'deadbug', 'planchalat', 'birddog'] };
+const CORE_ITEMS = ['plancha', 'deadbug', 'birddog', 'puente', 'planchalat'];
+const KNEE_ITEMS = ['piernarecta', 'pared', 'almeja'];
+const CORE = { id: 'core', name: 'Core y rodillas', cover: 'img/core.jpg', min: 15, items: [...CORE_ITEMS, ...KNEE_ITEMS], short: [...CORE_ITEMS] };
 const MAIN_ROTATION = ['gluteo', 'espalda', 'cuadriceps', 'hombro'];
 const WEEK_GOAL = 4;
 
@@ -201,6 +224,10 @@ const FIGS = {
   plancha: { e: [['l', 14, 92, 146, 92]], b: [[40, 88, 40, 72, 132, 86], [40, 88, 58, 88]], h: [31, 69] },
   deadbug: { e: [['l', 14, 92, 146, 92]], b: [[50, 84, 92, 84], [50, 84, 22, 76], [52, 84, 54, 56], [92, 84, 92, 60, 112, 60], [92, 84, 134, 78]], h: [40, 82] },
   planchalat: { e: [['l', 14, 92, 146, 92]], b: [[132, 88, 46, 58], [46, 60, 44, 88, 60, 88], [62, 62, 84, 66]], h: [38, 52] },
+  puente: { e: [['l', 14, 92, 146, 92]], b: [[40, 86, 84, 66, 108, 60, 116, 88], [40, 86, 64, 88]], h: [30, 84], a: [84, 50, 84, 36] },
+  piernarecta: { e: [['l', 14, 92, 146, 92]], b: [[40, 86, 84, 86], [84, 86, 104, 62, 116, 88], [84, 86, 140, 64], [40, 86, 60, 90]], h: [30, 84], a: [146, 80, 146, 60] },
+  pared: { e: [['l', 40, 6, 40, 92], ['l', 30, 92, 150, 92]], b: [[48, 40, 48, 66, 82, 66, 82, 90], [48, 44, 66, 56]], h: [49, 30] },
+  almeja: { e: [['l', 14, 92, 146, 92], ['c', 104, 74, 7]], b: [[40, 82, 88, 84], [88, 84, 112, 76, 96, 88], [88, 84, 106, 58, 96, 86], [40, 82, 52, 90]], h: [30, 78], a: [124, 74, 120, 54] },
   birddog: { e: [['l', 10, 92, 150, 92]], b: [[50, 90, 50, 64, 94, 64, 94, 90], [50, 64, 20, 58], [94, 64, 134, 60]], h: [40, 58] }
 };
 
